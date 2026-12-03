@@ -7,7 +7,7 @@ import { Download, FileUp, Loader2, Pencil, Search, Sparkles, Zap } from "lucide
 import { toast } from "sonner"
 
 import { cn } from "@/lib/utils"
-import { CANALIZACIONES, CATEGORIAS, ESTADOS_SOLICITUD, MAX_BYTES_ARCHIVO, TIPOS_ARCHIVO, fechaCorta, label } from "@/lib/entregas/catalogos"
+import { CANALIZACIONES, CATEGORIAS, ESTADOS_SOLICITUD, esCanalizacionFija, MAX_BYTES_ARCHIVO, TIPOS_ARCHIVO, fechaCorta, label } from "@/lib/entregas/catalogos"
 import type { CampanaDetalle } from "@/lib/data/entregas"
 import { cambiarEstatusCampana, leerSolicitud, registrarSolicitud } from "@/app/(app)/entregas/actions"
 import { prepararImagen } from "@/components/oficios/captura-oficios"
@@ -288,6 +288,13 @@ export function CampanaVista({ campana, energia }: { campana: CampanaDetalle; en
                 {c.label}
               </option>
             ))}
+            {Array.from(new Set(campana.solicitudes.map((s) => s.canalizacion).filter((c) => c && !esCanalizacionFija(c))))
+              .sort((a, b) => a.localeCompare(b, "es"))
+              .map((c) => (
+                <option key={c} value={c}>
+                  {c}
+                </option>
+              ))}
           </select>
         </div>
       </div>

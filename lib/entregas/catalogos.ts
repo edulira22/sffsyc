@@ -22,7 +22,7 @@ export function claveArticulo(nombre: string): string {
   return (
     nombre
       .normalize("NFD")
-      .replace(/[̀-ͯ]/g, "")
+      .replace(/[\u0300-\u036f]/g, "")
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, "_")
       .replace(/^_|_$/g, "")
@@ -79,6 +79,16 @@ export const CANALIZACIONES: Opcion[] = [
   { valor: "desarrollo_humano", label: "Desarrollo Humano" },
   { valor: "por_revisar", label: "Por revisar" },
 ]
+
+/** La canalización es una de la lista o un texto libre ("Desarrollo Social"). */
+export const esCanalizacionFija = (v: string) => CANALIZACIONES.some((c) => c.valor === v)
+
+/** Texto escrito a mano → clave si coincide con una de la lista ("dif municipal" → dif_municipal). */
+export function normalizarCanalizacion(v: string): string {
+  const limpio = v.replace(/\s+/g, " ").trim()
+  const sin = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
+  return CANALIZACIONES.find((c) => c.valor === limpio || sin(c.label) === sin(limpio))?.valor ?? limpio
+}
 
 /**
  * Canalización que se propone por la categoría. Iglesias, comités de vecinos,

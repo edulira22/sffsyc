@@ -2,6 +2,7 @@ import { prisma } from "@/lib/prisma"
 import {
   aISO,
   cuentaContraInventario,
+  esCanalizacionFija,
   folioSolicitud,
   leerArticulos,
   leerCantidades,
@@ -117,6 +118,12 @@ export async function obtenerCampana(id: number) {
 export type CampanaDetalle = NonNullable<Awaited<ReturnType<typeof obtenerCampana>>>
 export type SolicitudListada = CampanaDetalle["solicitudes"][number]
 
+/** Canalizaciones escritas a mano en cualquier solicitud (para sugerirlas y no escribirlas distinto). */
+async function canalizacionesEscritas(): Promise<string[]> {
+  const filas = await prisma.entregaSolicitud.findMany({ where: { estatus: "activa" }, distinct: ["canalizacion"], select: { canalizacion: true } })
+  return filas.map((f) => f.canalizacion).filter((c) => c && !esCanalizacionFija(c)).sort((a, b) => a.localeCompare(b, "es"))
+}
+
 export async function obtenerSolicitud(id: number) {
   const s = await prisma.entregaSolicitud.findFirst({
     where: { id, estatus: "activa" },
@@ -145,6 +152,7 @@ export async function obtenerSolicitud(id: number) {
     recibio: s.recibio,
     archivo: s.archivo,
     formulario: aFormulario(s, articulos),
+    canalizacionesUsadas: await canalizacionesEscritas(),
     movimientos: s.movimientos.map((m) => ({ id: m.id, tipo: m.tipo, descripcion: m.descripcion, usuario: m.usuarioNombre, fecha: m.createdAt.toISOString() })),
   }
 }

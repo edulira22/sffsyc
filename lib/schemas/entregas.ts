@@ -1,6 +1,6 @@
 import { z } from "zod"
 
-import { CANALIZACIONES, CATEGORIAS, normalizarPrefijo } from "@/lib/entregas/catalogos"
+import { CATEGORIAS, normalizarCanalizacion, normalizarPrefijo } from "@/lib/entregas/catalogos"
 
 const texto = (max: number) =>
   z
@@ -51,7 +51,12 @@ export const solicitudSchema = z.object({
   fechaSolicitud: fechaOpcional,
   fechaEvento: fechaOpcional,
   categoria: z.string().refine((v) => CATEGORIAS.some((c) => c.valor === v), "Categoría inválida"),
-  canalizacion: z.string().refine((v) => CANALIZACIONES.some((c) => c.valor === v), "Canalización inválida"),
+  // Una de la lista o la que se escriba a mano.
+  canalizacion: z
+    .string()
+    .max(80, "La canalización es demasiado larga")
+    .transform(normalizarCanalizacion)
+    .refine((v) => v.length > 0, "Escribe a quién se canaliza o elige una opción"),
   solicitante: texto(160),
   cargo: texto(160),
   organizacion: texto(200),

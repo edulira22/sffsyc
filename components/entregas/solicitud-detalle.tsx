@@ -7,7 +7,7 @@ import { Ban, CheckCircle2, ChevronDown, Download, Loader2, RefreshCw, Sparkles 
 import { toast } from "sonner"
 
 import { cn } from "@/lib/utils"
-import { CANALIZACIONES, CATEGORIAS, canalizacionSugerida, ESTADOS_SOLICITUD, fechaCorta, hoyChihuahua, label, type EstadoSolicitud } from "@/lib/entregas/catalogos"
+import { CANALIZACIONES, CATEGORIAS, canalizacionSugerida, esCanalizacionFija, ESTADOS_SOLICITUD, fechaCorta, hoyChihuahua, label, type EstadoSolicitud } from "@/lib/entregas/catalogos"
 import type { SolicitudDetalle as Solicitud, SolicitudFormulario } from "@/lib/data/entregas"
 import { anularSolicitud, cambiarEstadoSolicitud, guardarSolicitud, leerSolicitud } from "@/app/(app)/entregas/actions"
 import { VisorOficio } from "@/components/oficios/visor-oficio"
@@ -44,9 +44,13 @@ function Campo({ etiqueta, dudoso, children, className }: { etiqueta: string; du
   )
 }
 
+const OTRA = "__otra"
+
 export function SolicitudDetalle({ s }: { s: Solicitud }) {
   const router = useRouter()
   const [f, setF] = useState<SolicitudFormulario>(s.formulario)
+  // Canalización escrita a mano (no es una de la lista).
+  const [escribiendo, setEscribiendo] = useState(!esCanalizacionFija(s.formulario.canalizacion))
   const [pendiente, iniciar] = useTransition()
   const [estadoNuevo, setEstadoNuevo] = useState<EstadoSolicitud | null>(null)
   const [anulando, setAnulando] = useState(false)
@@ -161,15 +165,44 @@ export function SolicitudDetalle({ s }: { s: Solicitud }) {
                   ))}
                 </select>
               </Campo>
-              <Campo etiqueta="Canalización (a quién va dirigida)">
-                <select value={f.canalizacion} onChange={(e) => cambiar({ canalizacion: e.target.value })} className="h-10 w-full rounded-md border border-input bg-white px-3 text-sm">
-                  {CANALIZACIONES.map((c) => (
-                    <option key={c.valor} value={c.valor}>
-                      {c.label}
-                    </option>
-                  ))}
-                </select>
-              </Campo>
+              <div className="space-y-2">
+                <Campo etiqueta="Canalización (a quién va dirigida)">
+                  <select
+                    value={escribiendo ? OTRA : f.canalizacion}
+                    onChange={(e) => {
+                      const v = e.target.value
+                      setEscribiendo(v === OTRA)
+                      cambiar({ canalizacion: v === OTRA ? "" : v })
+                    }}
+                    className="h-10 w-full rounded-md border border-input bg-white px-3 text-sm"
+                  >
+                    {CANALIZACIONES.map((c) => (
+                      <option key={c.valor} value={c.valor}>
+                        {c.label}
+                      </option>
+                    ))}
+                    <option value={OTRA}>Otra (escribir)…</option>
+                  </select>
+                </Campo>
+                {escribiendo && (
+                  <>
+                    <Input
+                      autoFocus
+                      value={f.canalizacion}
+                      onChange={(e) => cambiar({ canalizacion: e.target.value })}
+                      placeholder="Escribe a quién se canaliza (p. ej. Desarrollo Social)"
+                      maxLength={80}
+                      list="canalizaciones-usadas"
+                      aria-label="Canalización escrita a mano"
+                    />
+                    <datalist id="canalizaciones-usadas">
+                      {s.canalizacionesUsadas.map((c) => (
+                        <option key={c} value={c} />
+                      ))}
+                    </datalist>
+                  </>
+                )}
+              </div>
               <Campo etiqueta="Fecha de la solicitud" dudoso={dudosos.has("fechaSolicitud")}>
                 <Input type="date" value={f.fechaSolicitud} onChange={(e) => cambiar({ fechaSolicitud: e.target.value })} />
               </Campo>
