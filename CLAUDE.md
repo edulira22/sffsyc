@@ -123,7 +123,7 @@ Vercel functions run in **pdx1** (`vercel.json`), the same region as the Supabas
 
 ### Excel import/export
 
-User-facing exports (Entregas, STEM reportes) are pasted elsewhere, so they carry **no formatting**: only a bold header row — no column widths, frozen panes, wrap, colours or number formats (dates/percentages as text in STEM). Empty cells are written as `""`, not left blank: a blank neighbour lets long text overflow, and Excel then copies it as a merged cell (colspan) that Google Sheets refuses to turn into a table.
+User-facing exports (Entregas, STEM reportes) are pasted elsewhere, so they carry **no formatting**: only a bold header row (and the Entregas folio styled as a link, blue + underline) — no column widths, frozen panes, wrap, colours or number formats (dates/percentages as text in STEM). Empty cells are written as `""`, not left blank: a blank neighbour lets long text overflow, and Excel then copies it as a merged cell (colspan) that Google Sheets refuses to turn into a table.
 
 
 `lib/excel/` handles beneficiary data. `exceljs` is used. The export route is at `app/api/datos/exportar/route.ts`. Import is a Server Action in `app/(app)/datos/actions.ts`.

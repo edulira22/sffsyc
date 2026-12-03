@@ -1,6 +1,6 @@
 // Solo servidor. Excel de una entrega: una tabla sin formato (solo encabezados en
 // negritas: sin anchos, sin inmovilizar, sin ajuste ni colores), porque se copia y
-// se pega en otro lado. El folio es un enlace al escaneo de esa solicitud.
+// se pega en otro lado. El folio es un enlace al escaneo y se ve como vínculo.
 // Las celdas vacías llevan texto vacío (""), no quedan en blanco: así un texto largo
 // no se desborda sobre la vecina, y al copiarlo a Google Sheets no llega como
 // celda combinada.
@@ -62,7 +62,9 @@ export async function excelEntrega(c: CampanaDetalle, origen: string): Promise<A
       fila[`a_${a.clave}`] = s.cantidades[a.clave]?.autorizado ?? null
     }
     for (const k of Object.keys(fila)) if (fila[k] == null) fila[k] = ""
-    hoja.addRow(fila)
+    const r = hoja.addRow(fila)
+    // Única excepción al "sin formato": el folio se ve como vínculo (azul y subrayado).
+    if (s.tieneArchivo) r.getCell("folio").font = { color: { argb: "FF0563C1" }, underline: true }
   }
 
   return (await libro.xlsx.writeBuffer()) as ArrayBuffer
