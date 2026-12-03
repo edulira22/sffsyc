@@ -7,7 +7,7 @@ import { Ban, CheckCircle2, ChevronDown, Download, Loader2, RefreshCw, Sparkles 
 import { toast } from "sonner"
 
 import { cn } from "@/lib/utils"
-import { CATEGORIAS, ESTADOS_SOLICITUD, fechaCorta, hoyChihuahua, label, type EstadoSolicitud } from "@/lib/entregas/catalogos"
+import { CANALIZACIONES, CATEGORIAS, canalizacionSugerida, ESTADOS_SOLICITUD, fechaCorta, hoyChihuahua, label, type EstadoSolicitud } from "@/lib/entregas/catalogos"
 import type { SolicitudDetalle as Solicitud, SolicitudFormulario } from "@/lib/data/entregas"
 import { anularSolicitud, cambiarEstadoSolicitud, guardarSolicitud, leerSolicitud } from "@/app/(app)/entregas/actions"
 import { VisorOficio } from "@/components/oficios/visor-oficio"
@@ -144,8 +144,26 @@ export function SolicitudDetalle({ s }: { s: Solicitud }) {
                 <Input value={f.organizacion} onChange={(e) => cambiar({ organizacion: e.target.value })} placeholder="A.C., regiduría, escuela, colonia…" />
               </Campo>
               <Campo etiqueta="Categoría">
-                <select value={f.categoria} onChange={(e) => cambiar({ categoria: e.target.value })} className="h-10 w-full rounded-md border border-input bg-white px-3 text-sm">
+                <select
+                  value={f.categoria}
+                  onChange={(e) => {
+                    const categoria = e.target.value
+                    // Si la canalización sigue siendo la que se propuso (o no se ha decidido), se ajusta a la nueva categoría.
+                    const automatica = f.canalizacion === "por_revisar" || f.canalizacion === canalizacionSugerida(f.categoria)
+                    cambiar({ categoria, ...(automatica ? { canalizacion: canalizacionSugerida(categoria) } : {}) })
+                  }}
+                  className="h-10 w-full rounded-md border border-input bg-white px-3 text-sm"
+                >
                   {CATEGORIAS.map((c) => (
+                    <option key={c.valor} value={c.valor}>
+                      {c.label}
+                    </option>
+                  ))}
+                </select>
+              </Campo>
+              <Campo etiqueta="Canalización (a quién va dirigida)">
+                <select value={f.canalizacion} onChange={(e) => cambiar({ canalizacion: e.target.value })} className="h-10 w-full rounded-md border border-input bg-white px-3 text-sm">
+                  {CANALIZACIONES.map((c) => (
                     <option key={c.valor} value={c.valor}>
                       {c.label}
                     </option>

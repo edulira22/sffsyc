@@ -8,6 +8,7 @@ import { prisma } from "@/lib/prisma"
 import { exito, fallo, type ResultadoAccion } from "@/lib/acciones"
 import {
   CATEGORIAS,
+  canalizacionSugerida,
   ESTADOS_SOLICITUD,
   MAX_BYTES_ARCHIVO,
   TIPOS_ARCHIVO,
@@ -157,6 +158,8 @@ export async function leerSolicitud(id: number): Promise<ResultadoAccion> {
       fechaSolicitud: fecha(d.fecha_solicitud),
       fechaEvento: fecha(d.fecha_evento),
       categoria: CATEGORIAS.some((c) => c.valor === d.categoria) ? d.categoria : "por_definir",
+      // Solo propone la canalización si nadie la ha decidido todavía.
+      ...(s.canalizacion === "por_revisar" ? { canalizacion: canalizacionSugerida(d.categoria) } : {}),
       solicitante: d.solicitante.trim().slice(0, 160),
       cargo: d.cargo.trim().slice(0, 160),
       organizacion: d.organizacion.trim().slice(0, 200),
@@ -177,6 +180,7 @@ const ETIQUETAS: Record<string, string> = {
   fechaSolicitud: "fecha de solicitud",
   fechaEvento: "fecha del evento",
   categoria: "categoría",
+  canalizacion: "canalización",
   solicitante: "solicitante",
   cargo: "cargo",
   organizacion: "organización",
@@ -206,6 +210,7 @@ export async function guardarSolicitud(id: number, input: SolicitudInput, opcion
     fechaSolicitud: aFecha(d.fechaSolicitud),
     fechaEvento: aFecha(d.fechaEvento),
     categoria: d.categoria,
+    canalizacion: d.canalizacion,
     solicitante: d.solicitante,
     cargo: d.cargo,
     organizacion: d.organizacion,

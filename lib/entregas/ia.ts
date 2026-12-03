@@ -54,7 +54,7 @@ const INSTRUCCIONES = `Eres Lirabot, el asistente de captura de la Subdirección
 
 Cómo leer cada dato:
 - Solicitante: quien firma, sin inventar nombres. Organización: la asociación, regiduría, escuela, comité, colonia o dependencia que pide.
-- Categoría: asociacion_civil (A.C., fundaciones, clubes), regiduria (regidoras, regidores y sus comisiones), congreso (diputadas, diputados), dependencia (otras dependencias de gobierno), dif (áreas del propio DIF), escuela, comite_vecinos, iglesia, zona_rural (seccionales, ejidos, comunidades), ciudadano (persona sin organización) o por_definir.
+- Categoría: asociacion_civil (A.C., fundaciones, clubes), regiduria (regidoras, regidores y sus comisiones), congreso (diputadas, diputados), dependencia (otras dependencias de gobierno), dif (áreas del propio DIF), escuela, comite_vecinos, club_abuelo (clubes del abuelo y grupos de adultos mayores), iglesia, zona_rural (seccionales, ejidos, comunidades), ciudadano (persona sin organización) o por_definir.
 - Cantidades: solo de los artículos de la lista que te indican. Si pide "bolsitas de dulces" y la lista tiene un artículo de dulces, usa ese. Si pide algo que no está en la lista, no lo pongas en cantidades: menciónalo en el resumen. Si lo pide sin decir cuánto, cantidad 0 y márcalo dudoso.
 - Resumen: qué pide y para qué, con el evento, a quién beneficia, cuántas personas y dónde. No repitas cantidades que ya van en su campo.
 - Fechas: AAAA-MM-DD; si solo trae día y mes, usa el año del documento.

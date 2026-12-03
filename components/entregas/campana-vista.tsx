@@ -7,7 +7,7 @@ import { Download, FileUp, Loader2, Pencil, Search, Sparkles, Zap } from "lucide
 import { toast } from "sonner"
 
 import { cn } from "@/lib/utils"
-import { CATEGORIAS, ESTADOS_SOLICITUD, MAX_BYTES_ARCHIVO, TIPOS_ARCHIVO, fechaCorta, label } from "@/lib/entregas/catalogos"
+import { CANALIZACIONES, CATEGORIAS, ESTADOS_SOLICITUD, MAX_BYTES_ARCHIVO, TIPOS_ARCHIVO, fechaCorta, label } from "@/lib/entregas/catalogos"
 import type { CampanaDetalle } from "@/lib/data/entregas"
 import { cambiarEstatusCampana, leerSolicitud, registrarSolicitud } from "@/app/(app)/entregas/actions"
 import { prepararImagen } from "@/components/oficios/captura-oficios"
@@ -36,6 +36,7 @@ export function CampanaVista({ campana, energia }: { campana: CampanaDetalle; en
   const router = useRouter()
   const [filtro, setFiltro] = useState<Filtro>("todas")
   const [categoria, setCategoria] = useState("")
+  const [canalizacion, setCanalizacion] = useState("")
   const [q, setQ] = useState("")
   const [editando, setEditando] = useState(false)
   const [subidas, setSubidas] = useState<Subida[]>([])
@@ -54,10 +55,11 @@ export function CampanaVista({ campana, energia }: { campana: CampanaDetalle; en
       if (filtro === "por_revisar" && s.revisado) return false
       if (filtro !== "todas" && filtro !== "por_revisar" && s.estado !== filtro) return false
       if (categoria && s.categoria !== categoria) return false
+      if (canalizacion && s.canalizacion !== canalizacion) return false
       const texto = norm(`${s.folio} ${s.solicitante} ${s.cargo} ${s.organizacion} ${s.resumen} ${s.contacto}`)
       return palabras.every((p) => texto.includes(p))
     })
-  }, [campana.solicitudes, filtro, categoria, q])
+  }, [campana.solicitudes, filtro, categoria, canalizacion, q])
 
   const actualizar = (i: number, parcial: Partial<Subida>) => setSubidas((xs) => xs.map((x, j) => (j === i ? { ...x, ...parcial } : x)))
 
@@ -279,6 +281,14 @@ export function CampanaVista({ campana, energia }: { campana: CampanaDetalle; en
               </option>
             ))}
           </select>
+          <select value={canalizacion} onChange={(e) => setCanalizacion(e.target.value)} className="h-10 rounded-md border border-input bg-white px-3 text-sm sm:w-52">
+            <option value="">Todas las canalizaciones</option>
+            {CANALIZACIONES.map((c) => (
+              <option key={c.valor} value={c.valor}>
+                {c.label}
+              </option>
+            ))}
+          </select>
         </div>
       </div>
 
@@ -312,7 +322,7 @@ export function CampanaVista({ campana, energia }: { campana: CampanaDetalle; en
                     {s.solicitante || s.organizacion || "Sin capturar"}
                   </p>
                   <p className="truncate text-xs text-muted-foreground">
-                    {[s.solicitante ? s.organizacion : "", label(CATEGORIAS, s.categoria)].filter(Boolean).join(" · ")}
+                    {[s.solicitante ? s.organizacion : "", label(CATEGORIAS, s.categoria), `→ ${label(CANALIZACIONES, s.canalizacion)}`].filter(Boolean).join(" · ")}
                   </p>
                 </td>
                 <td className="hidden max-w-[22rem] px-3 py-2.5 align-top text-xs text-muted-foreground lg:table-cell">

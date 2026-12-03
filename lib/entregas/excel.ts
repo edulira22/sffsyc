@@ -4,7 +4,7 @@
 import ExcelJS from "exceljs"
 
 import type { CampanaDetalle } from "@/lib/data/entregas"
-import { CATEGORIAS, ESTADOS_SOLICITUD, label } from "@/lib/entregas/catalogos"
+import { CANALIZACIONES, CATEGORIAS, ESTADOS_SOLICITUD, label } from "@/lib/entregas/catalogos"
 import { enlaceEscaneo } from "@/lib/entregas/enlace"
 
 export async function excelEntrega(c: CampanaDetalle, origen: string): Promise<ArrayBuffer> {
@@ -17,7 +17,7 @@ export async function excelEntrega(c: CampanaDetalle, origen: string): Promise<A
     { header: "Quién solicita", key: "solicitante", width: 30 },
     { header: "Cargo / organización", key: "organizacion", width: 36 },
     { header: "Qué solicita", key: "resumen", width: 50 },
-    { header: "Fecha del evento", key: "evento", width: 14 },
+    { header: "Canalización", key: "canalizacion", width: 18 },
     { header: "Contacto", key: "contacto", width: 32 },
     ...c.articulos.flatMap((a) => [
       { header: `${a.nombre} solicitados`, key: `s_${a.clave}`, width: 14 },
@@ -32,22 +32,27 @@ export async function excelEntrega(c: CampanaDetalle, origen: string): Promise<A
   ]
   hoja.getRow(1).font = { bold: true }
 
+  // La fecha del evento no va en columna propia: se lee en "Qué solicita" y en "Observaciones".
+  const fechaLarga = (iso: string) =>
+    new Date(`${iso}T12:00:00Z`).toLocaleDateString("es-MX", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })
+
   for (const s of c.solicitudes) {
+    const evento = s.fechaEvento ? `Fecha del evento: ${fechaLarga(s.fechaEvento)}.` : ""
     const fila: Record<string, unknown> = {
       folio: s.tieneArchivo ? { text: s.folio, hyperlink: enlaceEscaneo(origen, s.id) } : s.folio,
       fecha: s.fechaSolicitud ?? "",
       categoria: label(CATEGORIAS, s.categoria),
       solicitante: s.solicitante,
       organizacion: [s.cargo, s.organizacion].filter(Boolean).join(", "),
-      resumen: s.resumen,
-      evento: s.fechaEvento ?? "",
+      resumen: [s.resumen, evento].filter(Boolean).join(" "),
+      canalizacion: label(CANALIZACIONES, s.canalizacion),
       contacto: s.contacto,
       estado: label(ESTADOS_SOLICITUD, s.estado),
       contacto_ok: s.estado === "contactada" || s.estado === "entregada" ? "Sí" : "No",
       entregado: s.estado === "entregada" ? "Sí" : "No",
       fechaEntrega: s.fechaEntrega ?? "",
       recibio: s.recibio,
-      observaciones: s.observaciones,
+      observaciones: [evento, s.observaciones].filter(Boolean).join(" "),
     }
     for (const a of c.articulos) {
       fila[`s_${a.clave}`] = s.cantidades[a.clave]?.solicitado ?? null

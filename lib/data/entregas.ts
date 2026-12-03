@@ -73,6 +73,7 @@ export async function obtenerCampana(id: number) {
           fechaSolicitud: true,
           fechaEvento: true,
           categoria: true,
+          canalizacion: true,
           solicitante: true,
           cargo: true,
           organizacion: true,
@@ -155,6 +156,7 @@ export function aFormulario(
     fechaSolicitud: Date | null
     fechaEvento: Date | null
     categoria: string
+    canalizacion: string
     solicitante: string
     cargo: string
     organizacion: string
@@ -170,6 +172,7 @@ export function aFormulario(
     fechaSolicitud: aISO(s.fechaSolicitud) ?? "",
     fechaEvento: aISO(s.fechaEvento) ?? "",
     categoria: s.categoria,
+    canalizacion: s.canalizacion,
     solicitante: s.solicitante,
     cargo: s.cargo,
     organizacion: s.organizacion,

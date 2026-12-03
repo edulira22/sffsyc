@@ -65,11 +65,32 @@ export const CATEGORIAS: Opcion[] = [
   { valor: "dif", label: "DIF" },
   { valor: "escuela", label: "Escuela" },
   { valor: "comite_vecinos", label: "Comité de vecinos" },
+  { valor: "club_abuelo", label: "Club del abuelo" },
   { valor: "iglesia", label: "Iglesia o asociación religiosa" },
   { valor: "zona_rural", label: "Zona rural / seccional" },
   { valor: "ciudadano", label: "Ciudadano(a)" },
   { valor: "por_definir", label: "Por definir" },
 ]
+
+// --- Canalización: a quién se dirige la solicitud ------------------------------------------
+
+export const CANALIZACIONES: Opcion[] = [
+  { valor: "dif_municipal", label: "DIF Municipal" },
+  { valor: "desarrollo_humano", label: "Desarrollo Humano" },
+  { valor: "por_revisar", label: "Por revisar" },
+]
+
+/**
+ * Canalización que se propone por la categoría. Iglesias, comités de vecinos,
+ * ciudadanos, escuelas y clubes del abuelo van a Desarrollo Humano; las
+ * asociaciones civiles se quedan en DIF Municipal (igual que los compromisos de
+ * la Presidenta, que se marcan a mano). Lo demás queda por revisar.
+ */
+export function canalizacionSugerida(categoria: string): string {
+  if (["iglesia", "comite_vecinos", "ciudadano", "escuela", "club_abuelo"].includes(categoria)) return "desarrollo_humano"
+  if (categoria === "asociacion_civil") return "dif_municipal"
+  return "por_revisar"
+}
 
 // --- Estado de la solicitud --------------------------------------------------------------
 
