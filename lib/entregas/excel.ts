@@ -1,6 +1,9 @@
-// Solo servidor. Excel de una entrega: una tabla simple, una fila por solicitud,
-// sin títulos ni celdas combinadas (se puede convertir en tabla en Excel o Sheets).
-// El folio es un enlace al escaneo de esa solicitud.
+// Solo servidor. Excel de una entrega: una tabla sin formato (solo encabezados en
+// negritas: sin anchos, sin inmovilizar, sin ajuste ni colores), porque se copia y
+// se pega en otro lado. El folio es un enlace al escaneo de esa solicitud.
+// Las celdas vacías llevan texto vacío (""), no quedan en blanco: así un texto largo
+// no se desborda sobre la vecina, y al copiarlo a Google Sheets no llega como
+// celda combinada.
 import ExcelJS from "exceljs"
 
 import type { CampanaDetalle } from "@/lib/data/entregas"
@@ -9,26 +12,26 @@ import { enlaceEscaneo } from "@/lib/entregas/enlace"
 
 export async function excelEntrega(c: CampanaDetalle, origen: string): Promise<ArrayBuffer> {
   const libro = new ExcelJS.Workbook()
-  const hoja = libro.addWorksheet(c.prefijo, { views: [{ state: "frozen", ySplit: 1 }] })
+  const hoja = libro.addWorksheet(c.prefijo)
   hoja.columns = [
-    { header: "Folio", key: "folio", width: 11 },
-    { header: "Fecha de solicitud", key: "fecha", width: 14 },
-    { header: "Categoría", key: "categoria", width: 20 },
-    { header: "Quién solicita", key: "solicitante", width: 30 },
-    { header: "Cargo / organización", key: "organizacion", width: 36 },
-    { header: "Qué solicita", key: "resumen", width: 50 },
-    { header: "Canalización", key: "canalizacion", width: 18 },
-    { header: "Contacto", key: "contacto", width: 32 },
+    { header: "Folio", key: "folio" },
+    { header: "Fecha de solicitud", key: "fecha" },
+    { header: "Categoría", key: "categoria" },
+    { header: "Quién solicita", key: "solicitante" },
+    { header: "Cargo / organización", key: "organizacion" },
+    { header: "Qué solicita", key: "resumen" },
+    { header: "Canalización", key: "canalizacion" },
+    { header: "Contacto", key: "contacto" },
     ...c.articulos.flatMap((a) => [
-      { header: `${a.nombre} solicitados`, key: `s_${a.clave}`, width: 14 },
-      { header: `${a.nombre} autorizados`, key: `a_${a.clave}`, width: 14 },
+      { header: `${a.nombre} solicitados`, key: `s_${a.clave}` },
+      { header: `${a.nombre} autorizados`, key: `a_${a.clave}` },
     ]),
-    { header: "Estado", key: "estado", width: 13 },
-    { header: "¿Se contactó?", key: "contacto_ok", width: 12 },
-    { header: "¿Se entregó?", key: "entregado", width: 12 },
-    { header: "Fecha de entrega", key: "fechaEntrega", width: 14 },
-    { header: "Recogió", key: "recibio", width: 26 },
-    { header: "Observaciones", key: "observaciones", width: 40 },
+    { header: "Estado", key: "estado" },
+    { header: "¿Se contactó?", key: "contacto_ok" },
+    { header: "¿Se entregó?", key: "entregado" },
+    { header: "Fecha de entrega", key: "fechaEntrega" },
+    { header: "Recogió", key: "recibio" },
+    { header: "Observaciones", key: "observaciones" },
   ]
   hoja.getRow(1).font = { bold: true }
 
@@ -58,17 +61,9 @@ export async function excelEntrega(c: CampanaDetalle, origen: string): Promise<A
       fila[`s_${a.clave}`] = s.cantidades[a.clave]?.solicitado ?? null
       fila[`a_${a.clave}`] = s.cantidades[a.clave]?.autorizado ?? null
     }
-    const r = hoja.addRow(fila)
-    if (s.tieneArchivo) r.getCell("folio").font = { color: { argb: "FF0563C1" }, underline: true }
+    for (const k of Object.keys(fila)) if (fila[k] == null) fila[k] = ""
+    hoja.addRow(fila)
   }
-
-  // Cada texto se acomoda dentro de su celda. Si un texto largo se desborda sobre
-  // la celda vacía de junto, Excel lo copia como celda combinada y Google Sheets
-  // ya no deja convertir el rango en tabla.
-  const columnas = hoja.columns.length
-  hoja.eachRow({ includeEmpty: true }, (fila) => {
-    for (let i = 1; i <= columnas; i++) fila.getCell(i).alignment = { wrapText: true, vertical: "top" }
-  })
 
   return (await libro.xlsx.writeBuffer()) as ArrayBuffer
 }
